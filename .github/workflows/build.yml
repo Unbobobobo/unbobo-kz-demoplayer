@@ -1,0 +1,52 @@
+name: 历史版本 Windows 构建 / Historical Windows build
+
+on:
+  push:
+    branches: ['codex/archive-*']
+    tags: ['v0.1', 'v0.2', 'v0.3', 'v0.4']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      GOTOOLCHAIN: local
+      GOTELEMETRY: 'off'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.24.4'
+          cache: false
+      - name: 构建与回归 / Build and regression tests
+        run: node build.cjs --public
+      - name: 校验并打包 / Validate and package
+        run: python verify.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: UKD-historical-Windows-x64-and-source
+          path: dist/V*/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: 发布历史标签 / Publish historical tag
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $version = (Get-Content src/package.json | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_NAME -ne "v$version") { throw "Tag and application versions differ" }
+          gh release create "v$version" "dist/V$version/UKD-$version-Windows-x64.zip" "dist/V$version/UKD-$version-Source.zip" "dist/V$version/SHA256SUMS.txt" --verify-tag --title "UKD V$version" --notes-file "docs/release-v$version.md" --prerelease --latest=false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

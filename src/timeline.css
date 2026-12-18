@@ -1,0 +1,22 @@
+#timelineTools{
+ display:flex;align-items:center;gap:2px;flex:none;
+ margin-left:6px;padding-left:11px;border-left:1px solid var(--edge);height:17px;
+}
+#timelineTools button{
+ height:22px;min-width:25px;padding:0 5px;border-radius:5px;
+ font:500 16px/1 'Segoe UI',Arial,sans-serif;color:var(--ink);
+}
+#timelineTools button:not(:disabled):hover{background:var(--selection);color:var(--mint)}
+#timelineTools button:disabled{background:transparent;opacity:.48}
+#timelineTools #zoomReset{
+ font:500 12px/1 'Microsoft YaHei UI','PingFang SC',sans-serif;
+ min-width:40px;margin-left:3px;background:var(--selection);color:var(--mint);
+}
+#timelineTools #zoomReset:disabled{color:var(--sub);background:var(--soft);opacity:.8}
+#timelineTools #zoomReset:not(:disabled):hover{box-shadow:inset 0 0 0 1px var(--mint)}
+#zoomSpan{color:var(--sub);white-space:nowrap;font:11px/1 var(--mono);margin-right:5px}
+#axisRange{color:var(--ink);font:500 12px/1 var(--mono);white-space:nowrap}
+#timeline.panning{cursor:grabbing}
+#timeline:focus-visible{outline-offset:0;border-radius:3px}
+#hoverAt{z-index:1}
+@media(max-height:740px){#timelineTools button{height:19px}}
