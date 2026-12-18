@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unbobo KZ Demoplayer</title><link rel="stylesheet" href="player.css"></head>
+<body>
+<header>
+ <div class="brand" title="Unbobo KZ Demoplayer"><img src="logo.svg" alt=""><strong>UKD</strong></div>
+ <button class="file" id="fileInfo" title="录像与地图信息"><i data-i="film"></i><b id="mapTitle">ukd_tideway</b><small id="badge">内置示例</small><i data-i="down"></i></button>
+ <div class="space"></div>
+ <button id="map" title="选择 BSP、WAD 或设置地图目录"><i data-i="map"></i>地图资源</button>
+ <button id="compare" title="添加一份同地图录像"><i data-i="compare"></i>录像对比</button>
+ <button id="link" title="生成带轨迹和相机书签的 UKS 工程副本"><i data-i="link"></i>UKS 联动</button>
+ <button id="help" title="使用说明与快捷键" aria-label="使用说明与快捷键"><i data-i="help"></i></button>
+ <button id="open" class="primary" title="打开本机 DEM 录像或 ZIP 包 · Ctrl+O"><i data-i="open"></i>打开录像</button>
+</header>
+<main>
+ <section id="stage">
+  <canvas id="viewport" aria-label="三维回放"></canvas>
+  <nav id="cameras" class="glass"><button data-mode="pov" title="1 · 录制视角"><i data-i="eye"></i>第一人称</button><button data-mode="follow" class="active" title="2 · 左键环绕，滚轮调距离"><i data-i="person"></i>第三人称</button><button data-mode="free" title="3 · 拖动转向，WASD 移动，Q/E 升降"><i data-i="free"></i>自由视角</button></nav>
+  <div class="stageTools glass"><button id="track" class="active" aria-pressed="true" title="显示或隐藏跳跃轨迹 · T"><i data-i="path"></i>轨迹</button><button id="expand" title="专注模式 · F" aria-label="专注模式"><i data-i="expand"></i></button></div>
+  <div id="notice" hidden></div>
+  <div id="compareHud" class="glass" hidden><span id="compareName"></span><button id="align" title="按两份录像中首次识别的完整起跳对齐">首跳对齐</button><button id="minus" title="对比轨迹后退 0.1 秒">−</button><button id="offset" title="点击归零"></button><button id="plus" title="对比轨迹前进 0.1 秒">+</button><button id="stopCompare" title="移除对比" aria-label="移除对比"><i data-i="close"></i></button></div>
+  <div class="crosshair" hidden></div>
+  <div class="controlsHint" id="hint"></div>
+  <div class="keyboard" aria-label="录像按键">
+   <div><kbd data-key="8">W</kbd></div>
+   <div><kbd data-key="512">A</kbd><kbd data-key="16">S</kbd><kbd data-key="1024">D</kbd></div>
+   <div><kbd data-key="4">蹲</kbd><kbd class="spaceKey" data-key="2">跳跃</kbd></div>
+  </div>
+  <div class="hud"><b id="hudSpeed">0</b><span>u/s</span></div>
+  <button id="status" class="glass" title="查看地图资源"><em></em><span id="statusText"></span></button>
+  <div id="toast" role="status" hidden></div>
+  <div id="drop" hidden><i data-i="open"></i><b>松开即可载入</b><span>DEM 录像 · BSP 地图 · WAD 纹理 · ZIP 压缩包</span></div>
+ </section>
+ <aside>
+  <section class="stats">
+   <div class="row"><h2><i data-i="activity"></i>运动数据</h2><div class="space"></div><span id="state">腾空</span></div>
+   <div class="speed"><b id="speed">0.0</b><span>u/s</span><div class="space"></div><label>水平速度</label></div>
+   <div class="meter"><div id="meter"></div></div>
+   <div class="summary">
+    <div><label>峰值速度 <span>u/s</span></label><b id="peak">—</b></div>
+    <div><label>垂直速度 <span>u/s</span></label><b id="vertical">—</b></div>
+   </div>
+   <div id="xyz"><i data-i="point"></i><span>X <b>—</b></span><span>Y <b>—</b></span><span>Z <b>—</b></span></div>
+  </section>
+  <section class="jumpPanel">
+   <div class="row"><h2><i data-i="jump"></i>跳跃分析</h2><small id="count"></small><div class="space"></div><button id="csv" title="另存跳跃估算数据为 CSV"><i data-i="download"></i>导出</button></div>
+   <div class="cols"><span>序号</span><span>起跳时间</span><span>初速 <small>u/s</small></span><span>位移 <small>u</small></span></div>
+   <div id="jumps"></div>
+   <div id="jumpFoot"><i data-i="info"></i><span>点击跳转 · 数据由录像估算</span></div>
+  </section>
+ </aside>
+</main>
+<footer>
+ <div class="row graphTop"><span class="dot"></span>水平速度 <span class="muted">u/s</span><span id="compareLegend" hidden>对比录像</span><div class="space"></div><span id="frameNo"></span></div>
+ <div id="timeline" role="slider" tabindex="0" aria-label="回放时间轴" aria-valuemin="0">
+  <canvas id="graph"></canvas><div id="playhead"></div><span id="hoverAt" hidden></span>
+ </div>
+ <div class="row transport">
+  <div class="cluster">
+   <button id="prevJump" aria-label="上一跳" title="上一跳 · ["><i data-i="prev"></i></button>
+   <button id="back" aria-label="上一帧" title="上一采样帧 · ←"><i data-i="stepBack"></i></button>
+   <button id="play" class="primary" title="播放或暂停 · 空格" aria-label="播放"><i data-i="play"></i></button>
+   <button id="next" aria-label="下一帧" title="下一采样帧 · →"><i data-i="step"></i></button>
+   <button id="nextJump" aria-label="下一跳" title="下一跳 · ]"><i data-i="next"></i></button>
+  </div>
+  <div class="timecode"><b id="cur">00:00.000</b><span>/</span><span id="total"></span></div>
+  <div class="space"></div>
+  <div class="cluster repeat">
+   <button id="a" title="设定循环起点 · I">A</button><button id="b" title="设定循环终点 · O">B</button>
+   <button id="loop" title="全程循环，或循环 A 到 B · L"><i data-i="loop"></i><span>循环</span></button>
+   <button id="clearLoop" hidden title="清除 A、B 标记" aria-label="清除循环"><i data-i="close"></i></button>
+  </div>
+  <label class="rate" title="调整倍速 · ↑ ↓"><i data-i="rate"></i><select id="rate" aria-label="播放倍速"><option>0.1×</option><option>0.25×</option><option>0.5×</option><option>0.75×</option><option selected>1.0×</option><option>1.25×</option><option>1.5×</option><option>2.0×</option><option>4.0×</option><option>8.0×</option><option>10×</option></select><i data-i="down"></i></label>
+  <button id="full" title="全屏 · F11" aria-label="全屏"><i data-i="full"></i></button>
+ </div>
+</footer>
+<dialog id="modal"><div class="row"><h1 id="modalTitle"></h1><div class="space"></div><button id="dismiss" title="关闭" aria-label="关闭"><i data-i="close"></i></button></div><div id="body"></div><div id="actions"></div></dialog>
+<script src="three.min.js"></script><script src="zip.js"></script><script src="inputs.js"></script>
+<script src="dem.js"></script><script src="link.js"></script><script src="motion.js"></script>
+<script src="bsp.js"></script><script src="runner.js"></script><script src="example.js"></script>
+<script src="view.js"></script><script src="icons.js"></script><script src="player.js"></script>
+</body></html>
