@@ -1,0 +1,22 @@
+* text=auto
+*.md text eol=lf
+*.js text eol=lf
+*.cjs text eol=lf
+*.go text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.svg text eol=lf
+*.cmd text eol=crlf
+README.txt text eol=crlf
+*.png binary
+src/three.min.js linguist-vendored
+src/footsteps.js linguist-generated
+
+*.txt text eol=lf
+LICENSE text eol=lf
+*.html text eol=lf
+*.mod text eol=lf
+*.sum text eol=lf
+README.txt text eol=crlf
