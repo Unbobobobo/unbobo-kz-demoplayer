@@ -37,6 +37,20 @@
 
 ![UKD 设置页](docs/images/settings.png)
 
+## 版本下载
+
+[下载当前版本 UKD V0.7](https://github.com/Unbobobobo/unbobo-kz-demoplayer/releases/tag/v0.7)
+
+| 版本 | 内容 |
+|---|---|
+| [V0.7](https://github.com/Unbobobobo/unbobo-kz-demoplayer/releases/tag/v0.7) | 当前主线，Go 与系统 WebView2 |
+| [V0.4](https://github.com/Unbobobobo/unbobo-kz-demoplayer/releases/tag/v0.4) | 天空盒、场景模型、透明贴图与轨迹显示改进 |
+| [V0.3](https://github.com/Unbobobobo/unbobo-kz-demoplayer/releases/tag/v0.3) | 单跳复盘、时间轴、DD 与单跳 UKS 联动 |
+| [V0.2](https://github.com/Unbobobobo/unbobo-kz-demoplayer/releases/tag/v0.2) | 人物、声音、按键显示与设置 |
+| [V0.1](https://github.com/Unbobobobo/unbobo-kz-demoplayer/releases/tag/v0.1) | 初版历史快照，原归档内部编号为 0.1.0 |
+
+每个版本都提供 Windows x64 成品、源码和 SHA-256 校验文件。历史版本保留当时的 Electron 运行时，详细功能以对应版本说明为准。
+
 ## 当前范围
 
 主要支持 CS 1.6 的 GoldSrc DEM 协议 5、网络协议 48，以及 POV 个人视角录像。录像应配合同版本地图。HLTV、多玩家视角和其他游戏协议的支持有限。
@@ -117,6 +131,20 @@ Windows 10 / 11 x64 is recommended. UKD uses the Microsoft Edge WebView2 Evergre
 ![UKD same-map route splits and comparison](docs/images/comparison.png)
 
 ![UKD settings](docs/images/settings.png)
+
+### Version downloads
+
+[Download the current UKD V0.7 release](https://github.com/Unbobobobo/unbobo-kz-demoplayer/releases/tag/v0.7)
+
+| Version | Contents |
+|---|---|
+| [V0.7](https://github.com/Unbobobobo/unbobo-kz-demoplayer/releases/tag/v0.7) | Current mainline, using Go and system WebView2 |
+| [V0.4](https://github.com/Unbobobobo/unbobo-kz-demoplayer/releases/tag/v0.4) | Skybox, scenery model, masked texture and route-rendering improvements |
+| [V0.3](https://github.com/Unbobobobo/unbobo-kz-demoplayer/releases/tag/v0.3) | Single-jump review, timeline, DD and single-jump UKS integration |
+| [V0.2](https://github.com/Unbobobobo/unbobo-kz-demoplayer/releases/tag/v0.2) | Characters, sounds, key display and settings |
+| [V0.1](https://github.com/Unbobobobo/unbobo-kz-demoplayer/releases/tag/v0.1) | Initial historical snapshot, originally archived with internal version 0.1.0 |
+
+Each release provides a Windows x64 application, source code and SHA-256 checksums. Historical versions retain their original Electron runtime. Refer to the corresponding release notes for their feature scope.
 
 ### Current scope
 
