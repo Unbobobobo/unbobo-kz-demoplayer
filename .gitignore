@@ -1,0 +1,43 @@
+# Build output and local resources
+/build/
+/dist/
+/game/
+/desktop/assets/
+/desktop/*.syso
+/node_modules/
+/distcache/
+/launcher/
+/packager/
+*.log
+*.zip
+*.dem
+*.bsp
+*.wad
+*.mdl
+*.tga
+*.wav
+*.mp3
+*.mp4
+*.7z
+*.rar
+*.uks.json
+
+# Personal settings and operating system files
+.env
+.env.*
+*.pem
+*.key
+*.p12
+ukd-preferences.json
+ukd-folders.json
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.tmp
+*.bak
+
+# Python validation cache
+__pycache__/
+*.py[cod]

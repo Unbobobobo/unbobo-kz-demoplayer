@@ -1,0 +1,28 @@
+name: 功能建议 / Feature request
+description: 说明观看或复盘中想改进的体验。Suggest improvements to viewing or reviewing demos.
+title: "[建议 / Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 现在遇到什么问题 / What problem are you trying to solve?
+      description: |
+        说明使用场景，以及目前需要怎样操作。
+
+        Describe the situation and the steps you currently take.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 你希望怎样改进 / What improvement would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: 示例或补充 / Examples or additional information
+      description: |
+        可提供截图、草图或可公开分享的参考链接。
+
+        Include screenshots, sketches or reference links that you can share publicly.

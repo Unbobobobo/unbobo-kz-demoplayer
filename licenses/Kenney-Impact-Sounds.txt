@@ -1,0 +1,48 @@
+Unbobo KZ Demoplayer | Built-in movement sounds
+
+Source: Kenney, Impact Sounds 1.0 (2019)
+https://kenney.nl/assets/impact-sounds
+Creative Commons Zero v1.0 Universal (CC0 1.0)
+https://creativecommons.org/publicdomain/zero/1.0/
+https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+Downloaded from the CC0 Sounds mirror
+https://cc0-sounds.exi.software/collection/kenney_impactsounds/
+https://cc0-sounds.exi.software/sounds/kenney_impactsounds/License.txt
+
+Included source clips from the Audio folder
+  footstep_concrete_000.ogg, footstep_concrete_001.ogg
+  footstep_concrete_002.ogg, footstep_concrete_003.ogg
+  impactMetal_light_000.ogg, impactMetal_light_001.ogg
+  impactMetal_light_002.ogg, impactMetal_light_004.ogg
+
+UKD converts these eight Ogg Vorbis clips to 22,050 Hz mono PCM,
+adjusts gain and fades, and mixes pitch-adjusted light metal contacts
+with concrete footsteps for ladder and duct variations. The names in
+the player/ namespace are lookup aliases for matching replay events.
+All embedded clips in src/footsteps.js derive from the sources above.
+
+Original package notice
+-----------------------
+Impact Sounds (1.0)
+
+	Created/distributed by Kenney (www.kenney.nl)
+	Creation date: 19-12-2019
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+
+	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
+
+			------------------------------
+
+	Donate:   http://support.kenney.nl
+	Request:  http://request.kenney.nl
+	Patreon:  http://patreon.com/kenney/
+
+	Follow on Twitter for updates:
+	http://twitter.com/KenneyNL

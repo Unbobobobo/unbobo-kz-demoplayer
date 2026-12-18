@@ -1,0 +1,23 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.go]
+indent_style = tab
+
+[*.{js,cjs,json,yml,yaml,py}]
+indent_style = space
+
+[*.py]
+indent_size = 4
+
+[*.cmd]
+end_of_line = crlf
+
+[README.txt]
+charset = utf-8-bom
+end_of_line = crlf

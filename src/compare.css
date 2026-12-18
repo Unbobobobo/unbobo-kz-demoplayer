@@ -1,0 +1,35 @@
+#compareHud{max-width:calc(100% - 40px)}
+#compareHud #compareName{min-width:54px;flex-shrink:1}
+#compareHud #alignHere,#compareHud #compareSplits{font-size:12px}
+#compareHud #alignHere{color:#ffca92;background:#ffb77713}
+#compareHud #alignHere:hover{background:#ffb77729}
+#splitPanel{
+ position:absolute;left:20px;top:111px;z-index:3;width:min(406px,calc(100% - 40px));
+ height:clamp(235px,calc(100% - 203px),352px);display:flex;flex-direction:column;
+ color:#e6edee;font-size:12px;background:#10181ff5;overflow:hidden;font-variant-numeric:tabular-nums
+}
+#splitPanel>*{flex-shrink:0}
+.splitTop{height:37px;gap:8px;padding:0 8px 0 13px}
+.splitTop strong{font-size:14px}
+#splitCount{color:#a9bbc2}
+#splitPanel button{height:27px;padding:0 7px;font-size:12px}
+#splitPanel #splitSave{color:#92e7cb}
+#splitPanel #splitClose{font:19px/1 Arial;color:#adbbc1}
+#splitCurrent{margin:0;padding:1px 13px 9px;color:#ffca92;overflow-wrap:anywhere}
+.splitGrid{display:grid;grid-template-columns:14% 20% 20% 27% 19%;gap:0;text-align:right;align-items:center}
+.splitGrid>span:first-child{text-align:left}
+.splitColumns{background:#ffffff0b;color:#acbdc5;line-height:26px;padding:0 14px}
+#splitPanel #splitRows{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#41545d transparent}
+.splitContent{position:relative;line-height:48px;text-align:center;color:#aebdc2}
+#splitPanel .splitRow{position:absolute;left:0;width:100%;height:30px;padding:0 14px;border-radius:0;font:12px var(--mono);border-bottom:1px solid #ffffff0b;color:#e3eaee}
+#splitPanel .splitRow[aria-current=true]{background:#5cddaa1f;box-shadow:inset 3px 0 #85efc3}
+#splitPanel .splitRow:hover{background:#ffffff12}
+.splitRow [data-pace=fast]{color:#87e8bf}
+.splitRow [data-pace=slow]{color:#ffb184}
+.splitRow span{overflow:hidden;text-overflow:ellipsis}
+.splitEmpty{grid-column:3 / -1;color:#a4b2b8}
+.splitNote{font-size:11px;padding:7px 12px 8px;color:#a9b7bd;border-top:1px solid #ffffff1f}
+@media(max-width:1130px){
+ #compareHud,#splitPanel{left:12px;max-width:calc(100% - 24px)}
+ #compareHud button{padding-inline:5px}
+}

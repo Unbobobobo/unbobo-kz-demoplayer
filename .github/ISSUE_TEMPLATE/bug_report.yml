@@ -1,0 +1,50 @@
+name: 错误报告 / Bug report
+description: 录像播放、地图显示或操作异常。Problems with playback, map rendering or controls.
+title: "[问题 / Bug] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: UKD 版本 / UKD version
+      placeholder: 例如 V0.7 / e.g. V0.7
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Windows、显卡和 WebView2 版本 / Windows, GPU and WebView2 versions
+      placeholder: 不清楚的项目可注明未知 / Write unknown where necessary
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      description: |
+        从打开软件开始说明点击了什么，以及何时出现问题。
+
+        Describe your actions from launching the application to the point where the problem appears.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 实际表现与期望表现 / Actual and expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: resources
+    attributes:
+      label: 地图、Demo 与时间点 / Map, demo and timestamp
+      description: |
+        可提供文件名、公开来源链接、缺件路径和大致播放时刻。请勿提交密钥或私人资料。
+
+        Include filenames, public source links, missing resource paths and the approximate playback time. Keep keys and private information out of your report.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 截图或其他补充 / Screenshots or additional information
+      description: |
+        有条件时附上可公开分享的截图或短视频。
+
+        If available, attach screenshots or a short video that you can share publicly.

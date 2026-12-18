@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unbobo KZ Demoplayer</title><link rel="stylesheet" href="player.css"><link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="timeline.css"><link rel="stylesheet" href="review.css"><link rel="stylesheet" href="compare.css"></head>
+<body>
+<header>
+ <div class="brand" title="Unbobo KZ Demoplayer"><img src="logo.svg" alt=""><strong>UKD</strong></div>
+ <button class="file" id="fileInfo" title="录像与地图信息"><i data-i="film"></i><b id="mapTitle">ukd_tideway</b><small id="badge">内置示例</small><i data-i="down"></i></button>
+ <div class="space"></div>
+ <button id="map" title="查看 BSP、WAD、场景 MDL 和天空盒，或设置游戏目录"><i data-i="map"></i>地图资源</button>
+ <button id="compare" title="添加一份同地图录像"><i data-i="compare"></i>录像对比</button>
+ <button id="link" title="生成带轨迹和相机书签的 UKS 工程副本"><i data-i="link"></i>UKS 联动</button>
+ <button id="settings" title="设置 · Ctrl+," aria-haspopup="dialog" aria-controls="preferences"><i data-i="settings"></i>设置</button>
+ <button id="help" title="使用说明与快捷键" aria-label="使用说明与快捷键"><i data-i="help"></i></button>
+ <button id="open" class="primary" title="打开本机 DEM 录像或 ZIP 包 · Ctrl+O"><i data-i="open"></i>打开录像</button>
+</header>
+<main>
+ <section id="stage">
+  <canvas id="viewport" aria-label="三维回放"></canvas>
+  <nav id="cameras" class="glass"><button data-mode="pov" title="1 · 录制视角"><i data-i="eye"></i>第一人称</button><button data-mode="follow" class="active" title="2 · 左键环绕，滚轮调距离"><i data-i="person"></i>第三人称</button><button data-mode="free" title="3 · 拖动转向，WASD 移动，Q/E 升降"><i data-i="free"></i>自由视角</button></nav>
+  <div class="stageTools glass"><button id="track" class="active" aria-pressed="true" title="显示或隐藏跳跃轨迹 · T"><i data-i="path"></i>轨迹</button><button id="expand" title="专注模式 · F" aria-label="专注模式"><i data-i="expand"></i></button></div>
+  <div id="notice" hidden></div>
+  <div id="compareHud" class="glass" hidden><span id="compareName"></span><button id="align" title="按两份录像中首次识别的完整起跳对齐">首跳对齐</button><button id="minus" title="对比轨迹后退 0.1 秒">−</button><button id="offset" title="点击归零"></button><button id="plus" title="对比轨迹前进 0.1 秒">+</button><button id="stopCompare" title="移除对比" aria-label="移除对比"><i data-i="close"></i></button></div>
+  <div class="crosshair" hidden></div>
+  <div class="controlsHint" id="hint"></div>
+  <div class="keyboard" role="group" aria-label="主录像按键">
+   <div class="moveKeys">
+    <kbd data-key="8">W</kbd><kbd data-key="512">A</kbd><kbd data-key="16">S</kbd><kbd data-key="1024">D</kbd>
+   </div>
+   <div class="actionKeys">
+    <kbd data-key="2" aria-label="J 跳">J</kbd>
+    <kbd data-key="65536" id="dropJump" aria-label="DD，Drop Jump，滚轮上滑蹲小跳" title="DD · Drop Jump（滚轮上滑蹲小跳）">DD</kbd>
+    <kbd data-key="4" aria-label="C 蹲">C</kbd>
+   </div>
+  </div>
+  <div class="hud"><b id="hudSpeed">0</b><span>u/s</span></div>
+  <button id="status" class="glass" title="查看地图资源"><em></em><span id="statusText"></span></button>
+  <div id="toast" role="status" hidden></div>
+  <div id="drop" hidden><i data-i="open"></i><b>松开即可载入</b><span>DEM 录像 · BSP 地图 · WAD 纹理 · MDL 模型 · TGA 天空盒 · WAV 音效 · ZIP 压缩包</span></div>
+ </section>
+ <aside>
+  <section class="stats">
+   <div class="row"><h2><i data-i="activity"></i>运动数据</h2><div class="space"></div><span id="state">腾空</span></div>
+   <div class="speed"><b id="speed">0.0</b><span>u/s</span><div class="space"></div><label>水平速度</label></div>
+   <div class="meter"><div id="meter"></div></div>
+   <div class="summary">
+    <div><label>峰值速度 <span>u/s</span></label><b id="peak">—</b></div>
+    <div><label>垂直速度 <span>u/s</span></label><b id="vertical">—</b></div>
+   </div>
+   <div id="xyz"><i data-i="point"></i><span>X <b>—</b></span><span>Y <b>—</b></span><span>Z <b>—</b></span></div>
+  </section>
+  <section class="jumpPanel">
+   <div class="row"><h2><i data-i="jump"></i>跳跃分析</h2><small id="count"></small><div class="space"></div><button id="reviewOpen" title="打开单跳复盘 · R" aria-controls="reviewPane"><i data-i="review"></i>复盘</button><button id="csv" title="另存跳跃估算数据为 CSV"><i data-i="download"></i>导出</button></div>
+   <div class="cols"><span>序号</span><span>起跳时间</span><span>初速 <small>u/s</small></span><span>位移 <small>u</small></span></div>
+   <div id="jumps"></div>
+   <div id="jumpFoot"><i data-i="info"></i><span>单击定位 · 双击复盘 · 数据为估算值</span></div>
+  </section>
+  <section id="reviewPane" aria-label="单跳复盘" hidden>
+   <div class="row reviewTop">
+    <button id="reviewClose" title="返回跳跃列表 · R 或 Esc" aria-label="返回跳跃列表"><i data-i="return"></i></button>
+    <h2>单跳复盘</h2><div class="space"></div>
+    <button id="reviewPrev" title="上一跳 · [" aria-label="复盘上一跳"><i data-i="left"></i></button>
+    <span id="reviewNumber" aria-live="polite"></span>
+    <button id="reviewNext" title="下一跳 · ]" aria-label="复盘下一跳"><i data-i="right"></i></button>
+   </div>
+   <div class="reviewStats">
+    <div class="reviewSpeeds">
+     <button id="reviewStart"><span>起跳</span><b></b><small></small></button>
+     <button id="reviewEnd"><span>落地</span><b></b><small></small></button>
+     <div id="reviewGain"><span>净增速</span><b></b><small>u/s</small></div>
+    </div>
+    <div class="reviewMetrics">
+     <span>滞空<b id="reviewTime"></b></span><span>位移<b id="reviewDistance"></b></span><span>高差<b id="reviewHeight"></b></span>
+    </div>
+    <button id="reviewPeak" title="定位到本跳水平速度最高的时刻"><i data-i="activity"></i>峰速 <b></b><span></span><i data-i="right"></i></button>
+   </div>
+   <div class="reviewBreakdown">
+    <div class="row"><h2>空中横移</h2><small id="reviewStrafes"></small><div class="space"></div>
+     <button id="reviewInfo" title="同向率怎么计算？"><span>同向率</span><b id="reviewSync"></b><i data-i="info"></i></button>
+    </div>
+    <div id="reviewBand"><canvas aria-label="横移键时序，点击可定位" id="reviewStrip"></canvas><div id="reviewMarker" hidden></div></div>
+   </div>
+   <div class="reviewCols"><span>按键</span><span>时长 ms</span><span>转角 °</span><span>增速 u/s</span></div>
+   <div id="reviewSegments" aria-label="横移分段，单击定位" role="group"></div>
+   <div class="row reviewFooter">
+    <button id="reviewLoop" aria-pressed="false" title="带起跳前和落地后画面循环播放 · L"><i data-i="loop"></i><span>循环本跳</span></button>
+    <button id="reviewCsv" title="导出全部跳跃的横移分段 CSV"><i data-i="download"></i>分段 CSV</button>
+    <button id="reviewLink" title="只把这一跳的轨迹和相机书签带入 UKS"><i data-i="link"></i>本跳到 UKS</button>
+   </div>
+  </section>
+ </aside>
+</main>
+<footer>
+ <div class="row graphTop"><span class="dot"></span>水平速度 <span class="muted">u/s</span><span id="compareLegend" hidden>对比录像</span><div class="space"></div><span id="frameNo"></span></div>
+ <div id="timeline" role="slider" tabindex="0" aria-label="回放时间轴" aria-valuemin="0">
+  <canvas id="graph"></canvas><div id="playhead"></div><span id="hoverAt" hidden></span>
+ </div>
+ <div class="row transport">
+  <div class="cluster">
+   <button id="prevJump" aria-label="上一跳" title="上一跳 · ["><i data-i="prev"></i></button>
+   <button id="back" aria-label="上一帧" title="上一采样帧 · ←"><i data-i="stepBack"></i></button>
+   <button id="play" class="primary" title="播放或暂停 · 空格" aria-label="播放"><i data-i="play"></i></button>
+   <button id="next" aria-label="下一帧" title="下一采样帧 · →"><i data-i="step"></i></button>
+   <button id="nextJump" aria-label="下一跳" title="下一跳 · ]"><i data-i="next"></i></button>
+  </div>
+  <div class="timecode"><b id="cur">00:00.000</b><span>/</span><span id="total"></span></div>
+  <div class="space"></div>
+  <div class="cluster soundControl">
+   <button id="mute" title="静音 · M" aria-label="静音" aria-pressed="false"><i data-i="sound"></i></button>
+   <input type="range" min="0" max="100" step="1" value="70" id="volume" aria-label="回放音量">
+  </div>
+  <div class="cluster repeat">
+   <button id="a" title="设定循环起点 · I">A</button><button id="b" title="设定循环终点 · O">B</button>
+   <button id="loop" title="全程循环，或循环 A 到 B · L"><i data-i="loop"></i><span>循环</span></button>
+   <button id="clearLoop" hidden title="清除 A、B 标记" aria-label="清除循环"><i data-i="close"></i></button>
+  </div>
+  <label class="rate" title="调整倍速 · ↑ ↓"><i data-i="rate"></i><select id="rate" aria-label="播放倍速"><option>0.1×</option><option>0.25×</option><option>0.5×</option><option>0.75×</option><option selected>1.0×</option><option>1.25×</option><option>1.5×</option><option>2.0×</option><option>4.0×</option><option>8.0×</option><option>10×</option></select><i data-i="down"></i></label>
+  <button id="full" title="全屏 · F11" aria-label="全屏"><i data-i="full"></i></button>
+ </div>
+</footer>
+<dialog id="modal"><div class="row"><h1 id="modalTitle"></h1><div class="space"></div><button id="dismiss" title="关闭" aria-label="关闭"><i data-i="close"></i></button></div><div id="body"></div><div id="actions"></div></dialog>
+<dialog id="preferences" aria-labelledby="prefTitle">
+ <div class="prefTop row">
+  <h1 id="prefTitle" tabindex="-1">设置</h1><span id="prefVersion"></span><div class="space"></div>
+  <button id="prefsClose" aria-label="关闭设置" title="关闭设置 · Esc"><i data-i="close"></i></button>
+ </div>
+ <div class="prefBody" id="settingsPane">
+  <fieldset class="skins">
+   <legend>界面皮肤</legend>
+   <div class="themes">
+    <label><input type="radio" name="ukdTheme" value="dark"><span class="mini darkMini"></span><span>深色</span></label>
+    <label><input type="radio" name="ukdTheme" value="light"><span class="mini lightMini"></span><span>浅色</span></label>
+    <label><input type="radio" name="ukdTheme" value="system"><span class="mini dualMini"></span><span>跟随系统</span></label>
+   </div>
+   <div class="solids">
+    <label><input type="radio" name="ukdTheme" value="red"><span></span>红色</label>
+    <label><input type="radio" name="ukdTheme" value="yellow"><span></span>黄色</label>
+    <label><input type="radio" name="ukdTheme" value="green"><span></span>绿色</label>
+    <label><input type="radio" name="ukdTheme" value="blue"><span></span>蓝色</label>
+   </div>
+  </fieldset>
+  <section class="flightPrefs">
+   <div class="row"><h2>视角控制</h2><div class="space"></div><button id="resetFlight" title="恢复鼠标灵敏度和自由飞行速度"><i data-i="reset"></i>恢复默认</button></div>
+   <div class="slider"><label for="lookSensitivity">鼠标灵敏度</label><input type="range" id="lookSensitivity" min="25" max="300" step="5" value="100" aria-describedby="flightNote"><output for="lookSensitivity" id="lookSensitivityValue">100%</output></div>
+   <div class="slider"><label for="flightSpeed">自由飞行速度</label><input type="range" id="flightSpeed" min="60" max="1920" step="30" value="480" aria-describedby="flightNote"><output for="flightSpeed" id="flightSpeedValue">480 u/s</output></div>
+   <p id="flightNote">灵敏度影响第三人称环绕和自由视角转向。自由飞行时按住 Shift 加速。</p>
+  </section>
+  <label class="ddPref"><input type="checkbox" id="inferDD"><span>显示推测的 DD（Drop Jump，小跳）<small>缺少键码时，根据连续短蹲和离地动作推测。</small></span></label>
+  <section class="mediaPrefs">
+   <div class="row"><h2>人物与声音</h2><div class="space"></div>
+    <button id="mediaFolder">选择游戏目录</button><button id="mediaFiles">导入文件</button>
+   </div>
+   <div class="row">
+    <label for="modelPick">回放人物</label><select id="modelPick" aria-describedby="modelStatus"><option value=":runner">UKD 跑者</option></select>
+    <label class="handsOption"><input id="showHands" type="checkbox" checked>显示第一人称手部</label>
+   </div>
+   <p id="modelStatus">UKD 跑者</p><p id="audioStatus" role="status"></p>
+  </section>
+  <section class="studioPromo">
+   <h2><img src="uks.png" width="25" height="25" alt="">Unbobo KZ Studio</h2>
+   <p>想自己做张 KZ 地图？把录像轨迹带进 UKS，<br>在三视图里对照路线，调整跳台和落点。</p>
+   <p class="promoEnglish" lang="en">Want to make a KZ map? Bring demo routes into UKS and use the orthographic views to adjust platforms and landing spots.</p>
+   <button id="tryUKS">体验 UKS 联动<i data-i="forward"></i></button>
+  </section>
+ </div>
+ <div class="prefBody" id="authorPane" hidden>
+  <section class="bioHead"><img src="logo.svg" alt=""><div><h2>Unbobo KZ Demoplayer</h2><span>by Unbobo（波宝）</span></div></section>
+  <div class="bioCopy">
+   <p>大家好，我是Unbobo，aka波宝。</p>
+   <p>每次看 Demo 还要打开 CS？不，直接把 Demo 拖进 UKD 就能看了。</p>
+   <p>看大神的 Demo，我总想把进度条往回拖两秒。他从哪儿起跳的？空中怎么转的？怎么落地还比我快？</p>
+   <p><strong>UKD，堂堂登场！</strong></p>
+   <p>希望你在这里看懂别人的一跳，也能找到自己的跳法。想自己做张地图？还可以<button id="authorUKS" title="打开 UKS 轨迹联动">体验 UKS 联动</button>，把录像轨迹带进三视图，对照落点调整跳台。</p>
+   <p>你还可以同时加载两份 Demo，进行同地图路线对比，更直观地观察不同的跳法。</p>
+   <p>如果遇到播不了的录像，或者有更顺手的点子，欢迎写信告诉我。</p>
+  </div>
+  <div class="bioEnglish" lang="en">
+   <h3>English</h3>
+   <p>Hello, I'm Unbobo, also known as Bobao（波宝）.</p>
+   <p>Still opening CS every time you want to watch a demo? Just drop the demo into UKD and start watching.</p>
+   <p>When I watch a great player's demo, I always want to rewind a couple of seconds. Where did they take off? How did they turn in the air? How did they land even faster than me?</p>
+   <p><strong>Introducing UKD!</strong></p>
+   <p>I hope UKD helps you understand other players' jumps and find your own approach. Want to make a map yourself? Try UKS integration to bring demo routes into orthographic views and adjust platforms around the landing spots.</p>
+   <p>You can also load two demos at the same time to compare routes on the same map and see different approaches more clearly.</p>
+   <p>If a demo will not play, or you have an idea for making UKD easier to use, feel free to email me.</p>
+  </div>
+  <p class="bioLicense">Copyright (C) 2026 Unbobo（波宝）。<br>UKD 原创代码采用 GPL-3.0-only。可按许可修改和再分发，发布修改版时须提供对应源码。软件按现状提供，无任何担保。完整条款见软件目录中的 LICENSE。</p>
+  <p class="bioLicenseEnglish" lang="en">Copyright (C) 2026 Unbobo (Bobao). Original UKD code is licensed under GPL-3.0-only. You may modify and redistribute it under that license. Distributed modified versions must provide corresponding source code. This software comes with no warranty. See LICENSE in the application folder for the complete terms.</p>
+  <div class="bioSign"><span>联系邮箱 / Email</span><span class="email"><i data-i="mail"></i>eezzcsgo@gmail.com</span></div>
+ </div>
+ <div class="prefFooter row">
+  <button id="aboutAuthor"><i data-i="person"></i>作者介绍</button>
+  <button id="backToSettings" hidden><i data-i="return"></i>返回设置</button>
+  <div class="space"></div><span id="prefStatus" role="status"></span><button class="primary" id="prefsDone">完成</button>
+ </div>
+</dialog>
+<script src="desktop.js"></script><script src="three.min.js"></script><script src="zip.js"></script><script src="inputs.js"></script>
+<script src="dem.js"></script><script src="link.js"></script><script src="motion.js"></script>
+<script src="jump-review.js"></script><script src="timeline.js"></script><script src="review.js"></script><script src="compare.js"></script>
+<script src="masked.js"></script><script src="studio-model.js"></script><script src="footsteps.js"></script><script src="audio.js"></script><script src="media.js"></script>
+<script src="dynamics.js"></script><script src="bsp.js"></script><script src="scenery.js"></script><script src="runner.js"></script><script src="example.js"></script>
+<script src="view.js"></script><script src="icons.js"></script><script src="settings.js"></script><script src="player.js"></script>
+</body></html>
