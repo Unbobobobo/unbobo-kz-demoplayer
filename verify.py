@@ -8,6 +8,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import struct
+import sys
 import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -121,6 +122,11 @@ def write_zip(destination, prefix, files):
 
 
 def main():
+    # Windows runners can pipe output through a legacy code page.
+    # The release messages include Chinese, so emit UTF-8 explicitly.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, help='指定 ZIP 输出目录，默认仓库内 dist/V版本号。')
     parser.add_argument('--allow-game-resources', action='store_true', help='允许为个人用途打包已嵌入的游戏素材。')
